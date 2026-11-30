@@ -226,6 +226,53 @@ class TestMatchTeamRules:
         assert result == ["Team A"]
 
 
+class TestNegativeOperators:
+    """Tests for not_starts_with / not_contains operators."""
+
+    @staticmethod
+    def _team(cond):
+        return [{"name": "T", "conditions": [cond]}]
+
+    def test_job_name_not_starts_with(self):
+        teams = self._team({"field": "job_name", "operator": "not_starts_with", "value": "tmp_"})
+        assert match_team_rules("data_job", "u", teams) == ["T"]
+        assert match_team_rules("TMP_job", "u", teams) == []
+
+    def test_job_name_not_contains(self):
+        teams = self._team({"field": "job_name", "operator": "not_contains", "value": "test"})
+        assert match_team_rules("data_prod", "u", teams) == ["T"]
+        assert match_team_rules("data_Test_job", "u", teams) == []
+
+    def test_creator_not_contains(self):
+        teams = self._team({"field": "creator", "operator": "not_contains", "value": "svc"})
+        assert match_team_rules("job", "alice@example.com", teams) == ["T"]
+        assert match_team_rules("job", "svc-bot@example.com", teams) == []
+
+    def test_tags_not_contains(self):
+        teams = self._team(
+            {"field": "tags", "operator": "not_contains", "tag_key": "env", "value": "dev"}
+        )
+        assert match_team_rules("job", "u", teams, tags={"env": "prod"}) == ["T"]
+        assert match_team_rules("job", "u", teams, tags={"env": "dev-1"}) == []
+
+    def test_tags_negative_with_missing_tag_matches(self):
+        teams = self._team(
+            {"field": "tags", "operator": "not_starts_with", "tag_key": "env", "value": "dev"}
+        )
+        assert match_team_rules("job", "u", teams, tags={}) == ["T"]
+
+    def test_combined_with_and(self):
+        teams = [{
+            "name": "T",
+            "conditions": [
+                {"field": "job_name", "operator": "starts_with", "value": "data_"},
+                {"field": "job_name", "operator": "not_contains", "value": "_tmp", "logic": "AND"},
+            ],
+        }]
+        assert match_team_rules("data_prod", "u", teams) == ["T"]
+        assert match_team_rules("data_tmp_1", "u", teams) == []
+
+
 class TestCommonTZ:
     """Tests for COMMON_TZ constant."""
 

@@ -14,6 +14,9 @@ COMMON_TZ = [
     "Australia/Sydney",
 ]
 
+NEGATIVE_OPS = {"not_starts_with", "not_contains"}
+
+
 def make_workspace_client(user_token: str | None = None) -> WorkspaceClient:
     host = os.getenv("DATABRICKS_HOST")
     if user_token and host:
@@ -58,13 +61,18 @@ def match_team_rules(job_name: str, creator: str, teams_config: list, tags: dict
                     return tag_key.lower() in {k.lower() for k in job_tags}
                 tag_val = next((v for k, v in job_tags.items() if k.lower() == tag_key.lower()), None)
                 if tag_val is None:
-                    return False
+                    # Missing tag: negative operators match, positive ones do not
+                    return op in NEGATIVE_OPS
                 s, v = tag_val.lower(), cond.get("value", "").lower()
             else:
                 subject = job_name if field == "job_name" else creator
                 s, v = subject.lower(), cond.get("value", "").lower()
             if op == "starts_with":
                 return s.startswith(v)
+            elif op == "not_starts_with":
+                return not s.startswith(v)
+            elif op == "not_contains":
+                return v not in s
             elif op == "ends_with":
                 return s.endswith(v)
             elif op == "contains":

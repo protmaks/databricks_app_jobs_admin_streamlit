@@ -41,12 +41,16 @@ st.subheader("Teams")
 
 FIELD_OPTIONS = ["job_name", "creator", "tags"]
 FIELD_LABELS = {"job_name": "Job Name", "creator": "Creator", "tags": "Tags"}
-OP_OPTIONS = ["starts_with", "ends_with", "contains", "equals"]
-OP_OPTIONS_TAGS = ["has_key", "equals", "contains", "starts_with", "ends_with"]
+OP_OPTIONS = ["starts_with", "not_starts_with", "ends_with", "contains", "not_contains", "equals"]
+OP_OPTIONS_TAGS = [
+    "has_key", "equals", "contains", "not_contains", "starts_with", "not_starts_with", "ends_with",
+]
 OP_LABELS = {
     "starts_with": "starts with",
+    "not_starts_with": "not starts with",
     "ends_with": "ends with",
     "contains": "contains",
+    "not_contains": "not contains",
     "equals": "equals",
     "has_key": "has key",
 }
@@ -136,11 +140,11 @@ for team_idx, team in enumerate(teams):
 
             if _is_tags:
                 ccol_logic, ccol_field, ccol_tag_key, ccol_op, ccol_val, ccol_del = st.columns(
-                    [0.07, 0.13, 0.23, 0.1, 0.4, 0.07]
+                    [0.07, 0.13, 0.21, 0.13, 0.39, 0.07]
                 )
             else:
                 ccol_logic, ccol_field, ccol_op, ccol_val, ccol_del = st.columns(
-                    [0.07, 0.15, 0.1, 0.61, 0.07]
+                    [0.07, 0.15, 0.13, 0.58, 0.07]
                 )
 
             if cond_idx == 0:
