@@ -27,6 +27,7 @@ Use this as a clean starting point and add your own pages.
 ```
 app.py                          # st.set_page_config + st.navigation
 app.yaml                        # Databricks App run command
+.env.example                    # Template for local .env (copy to .env)
 requirements.txt
 pytest.ini                      # Pytest configuration
 pages/
@@ -60,19 +61,60 @@ Each page in `pages/` is independent — it loads its own data, renders its own 
 
 ## Local development
 
+Requirements: Python 3.10+ and access to a Databricks workspace.
+
+### macOS / Linux
+
 1. Create a virtual environment and install dependencies:
    ```bash
-   python -m venv .venv
+   python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
 
-2. (Optional) Create a `.env` file for any secrets your app needs. `python-dotenv` is loaded by `app.py`, so anything in `.env` becomes available via `os.environ`.
+2. Create a `.env` file from the example and fill in your workspace credentials:
+   ```bash
+   cp .env.example .env
+   ```
 
 3. Run the app:
    ```bash
    streamlit run app.py
    ```
+
+### Windows (PowerShell)
+
+1. Create a virtual environment and install dependencies:
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+   If activation is blocked by the execution policy, run once:
+   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+   In `cmd.exe` use `.venv\Scripts\activate.bat` instead.
+
+2. Create a `.env` file from the example and fill in your workspace credentials:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Run the app:
+   ```powershell
+   streamlit run app.py
+   ```
+
+### Environment variables
+
+`python-dotenv` is loaded by `app.py`, so everything in `.env` becomes available via `os.environ`. See [.env.example](.env.example). Authentication is resolved in this order:
+
+| Variables set | Auth method |
+|---|---|
+| `DATABRICKS_HOST` + `DATABRICKS_CLIENT_ID` + `DATABRICKS_CLIENT_SECRET` | Service Principal (OAuth M2M) |
+| `DATABRICKS_HOST` + `DATABRICKS_TOKEN` | Personal Access Token |
+| none | `DEFAULT` profile from `~/.databrickscfg` (`%USERPROFILE%\.databrickscfg` on Windows), created by `databricks auth login` |
+
+When deployed as a Databricks App these variables are injected automatically, so `.env` is only needed locally.
 
 ---
 
